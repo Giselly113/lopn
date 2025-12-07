@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Detalhes do Imóvel — Llopes Imóveis</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --primary:#0f5abb;
+    --accent:#0004ff;
+    --success:#16a34a;
+    --danger:#dc3545;
+    --bg:#f7f9fb;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --shadow: 0 10px 30px rgba(2,12,40,0.06);
+    --radius:12px;
+    --btn-padding:12px 14px;
+    --max-width:1200px;
+  }
+
+  /* Reset / base */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Nunito",system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background:var(--bg);
+    color:#0b1220;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+
+  /* Header */
+  header{
+    background:linear-gradient(90deg,var(--primary),#0b3f91);
+    color:#fff;
+    padding:12px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    position:sticky;
+    top:0;
+    z-index:200;
+    box-shadow:0 6px 24px rgba(2,12,40,0.12);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{width:48px;height:48px;border-radius:10px;object-fit:cover}
+  .brand h1{margin:0;font-size:18px;font-weight:800}
+  .searchbar{flex:1;max-width:620px;margin:0 18px}
+  .searchbar input{
+    width:100%;padding:10px 14px;border-radius:10px;border:0;font-size:15px;
+    box-shadow:0 8px 20px rgba(2,12,40,0.08);
+  }
+
+  /* Top nav + hamburger */
+  .top-nav{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .top-links{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .top-links a{color:#fff;padding:8px 12px;border-radius:8px;font-weight:700;background:transparent}
+  .menu-toggle{
+    display:none;
+    background:transparent;border:0;color:#fff;font-size:22px;padding:8px;border-radius:8px;cursor:pointer;
+  }
+
+  /* Mobile menu (overlay) */
+  .mobile-menu{
+    display:none;
+    position:fixed;inset:0;background:rgba(2,12,40,0.6);z-index:250;
+    justify-content:flex-end;
+  }
+  .mobile-menu .panel{
+    width:260px;background:#fff;height:100%;padding:20px;box-shadow:-6px 0 30px rgba(2,12,40,0.2);
+  }
+  .mobile-menu .panel a{display:block;padding:12px 8px;color:#081229;font-weight:700;border-radius:8px;margin-bottom:6px}
+
+  /* Layout */
+  .wrap{max-width:var(--max-width);margin:28px auto;padding:0 20px;display:grid;grid-template-columns: 1fr 360px;gap:28px;align-items:start}
+  @media(max-width:1100px){ .wrap{grid-template-columns:1fr 320px} }
+  @media(max-width:880px){ .wrap{grid-template-columns:1fr;padding:0 16px} }
+
+  /* Main card */
+  .main-card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .hero{border-radius:var(--radius);overflow:hidden;position:relative;background:#000}
+  .hero img{width:100%;height:520px;object-fit:cover}
+  @media(max-width:880px){ .hero img{height:360px} }
+
+  .thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:8px}
+  .thumbs img{width:110px;height:78px;border-radius:8px;object-fit:cover;cursor:pointer;opacity:0.8;border:2px solid transparent}
+  .thumbs img.active{opacity:1;border-color:var(--primary);transform:translateY(-4px)}
+
+  .title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:16px}
+  .title-left{flex:1}
+  .title-left h2{margin:0;font-size:22px;font-weight:800;color:#081229}
+  .badge-sale{display:inline-block;background:var(--accent);color:#fff;padding:6px 10px;border-radius:8px;font-weight:800;margin-top:8px}
+  .meta-small{color:var(--muted);font-weight:700;margin-top:6px}
+
+  .features{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .feature{background:#f3f6fb;padding:10px 14px;border-radius:10px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .area{background:var(--primary);color:#fff;padding:10px 14px;border-radius:10px;font-weight:900}
+
+  /* Sections */
+  .section{background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow);margin-top:18px}
+  .section h3{margin:0 0 10px 0;color:var(--primary);font-size:16px;font-weight:800}
+  .desc{color:#222;line-height:1.6;margin-top:6px;max-height:220px;overflow:hidden;transition:max-height .28s ease}
+  .desc.open{max-height:2000px}
+
+  /* Map */
+  .map-container{position:relative;border-radius:10px;overflow:hidden;margin-top:12px;background:#e9eef9}
+  .map-static img{width:100%;height:300px;object-fit:cover;display:block}
+  .map-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .map-btn, .map-close-btn{
+    padding:var(--btn-padding);border-radius:10px;border:0;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(2,12,40,0.12)
+  }
+  .map-btn{background:var(--primary);color:#fff}
+  .map-close-btn{background:var(--danger);color:#fff}
+  .map-iframe{width:100%;height:360px;border:0;border-radius:8px;display:block;margin-top:10px}
+
+  /* Buttons (uniform) */
+  button{font-family:inherit}
+  .btn { padding:var(--btn-padding); border-radius:10px; border:0; cursor:pointer; font-weight:800; box-shadow:0 6px 18px rgba(2,12,40,0.08); }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-accent  { background:var(--accent);  color:#fff; }
+  .btn-success { background:var(--success); color:#fff; }
+  .btn-danger  { background:var(--danger);  color:#fff; }
+  .btn-ghost   { background:#fff; color:var(--primary); border:1px solid #eef2ff; }
+
+  /* Sidebar */
+  .sidebar{position:relative}
+  .card-cta{background:linear-gradient(180deg,#fff,#fbfdff);border-radius:12px;padding:18px;box-shadow:var(--shadow);position:sticky;top:24px}
+  .price{font-size:28px;font-weight:900;color:var(--success);margin-bottom:8px}
+  .tipo-small{font-weight:800;color:var(--primary);text-transform:capitalize}
+  .small-meta{color:var(--muted);margin-bottom:12px}
+
+  .contact-row{display:flex;gap:10px;margin-top:8px}
+  .btn-wa{flex:1;padding:12px;border-radius:10px;border:0;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#fff;cursor:pointer}
+  .btn-call{flex:1;padding:12px;border-radius:10px;border:0;font-weight:800;background:var(--primary);color:#fff;cursor:pointer}
+  .btn-fav{background:var(--primary);color:#fff;padding:10px;border-radius:10px;cursor:pointer;border:0}
+
+  .info-line{display:flex;justify-content:space-between;margin-top:14px;color:var(--muted);font-weight:700}
+
+  .vermais-btn{display:inline-block;margin-top:10px;padding:10px 14px;border-radius:8px;border:0;background:var(--primary);color:#fff;font-weight:800;cursor:pointer}
+
+  /* Footer */
+  footer{margin-top:34px;padding:26px 18px;background:#fff;border-top:4px solid var(--primary);text-align:center;color:#111}
+
+  /* Helpers */
+  .sr-only{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+
+  /* Responsive */
+  @media(max-width:900px){
+    .top-links{display:none}
+    .menu-toggle{display:inline-block}
+    .sidebar .card-cta{position:relative;top:auto}
+  }
+  @media(max-width:680px){
+    .title-left h2{font-size:18px}
+    .hero img{height:320px}
+    .map-iframe{height:240px}
+    .map-static img{height:240px}
+    .wrap{gap:18px}
+    .thumbs img{width:82px;height:60px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="https://static.arboimoveis.com.br/white-label-assets/9.531_LLPI/logoo-lopes-imoveis-principal1729866763946.jpg" alt="Llopes Imóveis">
+    <h1>Llopes Imóveis</h1>
+  </div>
+
+  <div class="searchbar" role="search">
+    <input id="q" type="search" placeholder="Buscar por bairro, cidade, código..." aria-label="Buscar imóveis">
+  </div>
+
+  <div class="top-nav">
+    <nav class="top-links" aria-label="principal">
+      <a href="index.html">Início</a>
+      <a href="busca.html">Buscar</a>
+      <a href="contato.html">Contato</a>
+    </nav>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+  </div>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="panel" role="menu" aria-label="Menu móvel">
+    <button id="menuClose" style="background:transparent;border:0;font-size:20px;padding:6px;float:right;cursor:pointer">✕</button>
+    <nav style="margin-top:36px">
+      <a href="index.html">Início</a>
+      <a href="busca.html">Buscar</a>
+      <a href="contato.html">Contato</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap" id="wrap">
+
+  <!-- MAIN COLUMN -->
+  <section>
+    <article class="main-card">
+
+      <!-- hero gallery -->
+      <div class="hero" id="hero">
+        <img id="heroImg" src="https://via.placeholder.com/1400x900?text=Carregando..." alt="Foto principal do imóvel">
+      </div>
+
+      <div class="thumbs" id="thumbs" aria-label="miniaturas"></div>
+
+      <!-- title + quick -->
+      <div class="title-row">
+        <div class="title-left">
+          <h2 id="titulo">Carregando...</h2>
+          <div class="badge-sale" id="badgeTipo" style="display:none">VENDA</div>
+          <div class="meta-small" id="subtitulo"></div>
+        </div>
+        <div style="text-align:right">
+          <div class="price-block">
+            <div class="price label-muted" style="color:var(--muted);font-weight:700;font-size:13px">Valor anunciado</div>
+            <div class="price" id="sidebarPrice" style="font-size:26px;color:var(--success);font-weight:900">R$ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- features -->
+      <div class="features" id="features"></div>
+
+      <!-- ADDRESS (moved BEFORE description as requested) -->
+      <div class="section" id="section-address">
+        <h3> Endereço:</h3>
+        <p id="endereco" class="desc muted">Carregando...</p>
+
+        <div class="map-container">
+          <!-- static image hidden (we keep element in case needed later) -->
+          <div class="map-static" id="mapaStatic" style="display:none">
+            <img id="staticMap" src="" alt="Mapa estático">
+          </div>
+
+          <!-- iframe map ALWAYS VISIBLE -->
+          <iframe id="mapFrame" class="map-iframe" title="Mapa interativo" loading="lazy" aria-hidden="false"></iframe>
+        </div>
+
+        <div class="map-actions" style="margin-top:8px;display:none">
+          <!-- hidden because iframe is always visible -->
+          <button id="btnAtivarMapa" class="map-btn" style="display:none">Ativar mapa interativo</button>
+          <button id="btnFecharMapa" class="map-close-btn" style="display:none">Fechar mapa</button>
+        </div>
+
+        <div style="margin-top:10px">
+          <a id="openMaps" href="#" target="_blank" rel="noopener" style="font-weight:800;color:var(--primary);text-decoration:underline">Abrir no Google Maps</a>
+        </div>
+      </div>
+
+      <!-- description -->
+      <div class="section" id="section-desc">
+        <h3>Descrição</h3>
+        <div id="descBox" class="desc desc-box">Carregando...</div>
+        <button class="vermais-btn" id="btnDesc" aria-pressed="false">Ver mais ▾</button>
+      </div>
+
+    </article>
+  </section>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="card-cta">
+      <div class="tipo-small" id="tipoSmall">Carregando...</div>
+      <div class="price" id="priceMain">R$ 0</div>
+      <div class="small-meta" id="condominioInfo"></div>
+
+      <div class="info-line">
+        <div>Área</div>
+        <div id="areaInfo">—</div>
+      </div>
+      <div class="info-line">
+        <div>Quartos</div>
+        <div id="quartosInfo">—</div>
+      </div>
+      <div class="info-line">
+        <div>Banheiros</div>
+        <div id="banheirosInfo">—</div>
+      </div>
+
+      <div class="contact-row" style="margin-top:14px">
+        <button id="btnWhats" class="btn-wa">💬 WhatsApp</button>
+        <button id="btnLigar" class="btn-call">📞 Ligar</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <button id="salvarBtn" class="btn-fav" title="Salvar anúncio">Salvar</button>
+      </div>
+
+      <div style="margin-top:12px" id="imobiliariaInfo">
+        <div style="font-weight:800">Lopes Corretor</div>
+        <div class="muted">Atendimento: Seg–Sex 8:30–17:30</div>
+        <div style="margin-top:8px"><a id="linkWhatsSmall" href="#" target="_blank" rel="noopener" style="text-decoration:none;color:var(--primary);font-weight:800">Enviar mensagem</a></div>
+      </div>
+    </div>
+
+    <!-- quick contact form small -->
+    <div class="card-cta" style="margin-top:16px">
+      <div style="font-weight:800;margin-bottom:8px">Contato rápido</div>
+      <div class="form">
+        <input id="nome" placeholder="Seu nome" style="width:100%;padding:12px;border-radius:10px;border:1px solid #eef2ff;margin-top:12px;font-size:15px">
+        <input id="tel" placeholder="Telefone/WhatsApp" style="width:100%;padding:12px;border-radius:10px;border:1px solid #eef2ff;margin-top:12px;font-size:15px">
+        <textarea id="mensagem" rows="4" placeholder="Mensagem" style="width:100%;padding:12px;border-radius:10px;border:1px solid #eef2ff;margin-top:12px;font-size:15px"></textarea>
+        <button id="btnSendForm" class="btn btn-primary" style="width:100%;margin-top:12px">Enviar via WhatsApp</button>
+      </div>
+    </div>
+
+  </aside>
+
+</main>
+
+<footer>
+  © <span id="ano"></span> Llopes Imóveis — Todos os direitos reservados.
+</footer>
+
+<!-- ==========================
+     SCRIPT: Firebase + Logic
+     ========================== -->
+<script type="module">
+/* Firebase v11 imports */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+/* Firebase config — troque storageBucket se preferir .appspot.com */
+const firebaseConfig = {
+  apiKey: "AIzaSyCyk84DAxEU146zRampCP-wtzjQodTfCpk",
+  authDomain: "lopes-corretor-2160b.firebaseapp.com",
+  projectId: "lopes-corretor-2160b",
+  storageBucket: "lopes-corretor-2160b.appspot.com",
+  messagingSenderId: "1024463686580",
+  appId: "1:1024463686580:web:9a4a34d18c91186fa6c0e1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+/* Elements */
+const menuToggle = document.getElementById('menuToggle');
+const mobileMenu = document.getElementById('mobileMenu');
+const menuClose = document.getElementById('menuClose');
+
+const heroImg = document.getElementById("heroImg");
+const thumbsEl = document.getElementById("thumbs");
+const tituloEl = document.getElementById("titulo");
+const badgeTipo = document.getElementById("badgeTipo");
+const subtituloEl = document.getElementById("subtitulo");
+const featuresEl = document.getElementById("features");
+const descBox = document.getElementById("descBox");
+const enderecoEl = document.getElementById("endereco");
+const staticMap = document.getElementById("staticMap");
+const mapFrame = document.getElementById("mapFrame");
+const btnAtivarMapa = document.getElementById("btnAtivarMapa");
+const btnFecharMapa = document.getElementById("btnFecharMapa");
+const openMaps = document.getElementById("openMaps");
+const tipoSmall = document.getElementById("tipoSmall");
+const priceMain = document.getElementById("priceMain");
+const sidebarPrice = document.getElementById("sidebarPrice");
+const quartosInfo = document.getElementById("quartosInfo");
+const banheirosInfo = document.getElementById("banheirosInfo");
+const areaInfo = document.getElementById("areaInfo");
+const btnWhats = document.getElementById("btnWhats");
+const btnLigar = document.getElementById("btnLigar");
+const linkWhatsSmall = document.getElementById("linkWhatsSmall");
+const salvarBtn = document.getElementById("salvarBtn");
+const btnSendForm = document.getElementById("btnSendForm");
+const nomeInput = document.getElementById("nome");
+const telInput = document.getElementById("tel");
+const msgInput = document.getElementById("mensagem");
+
+document.getElementById("ano").textContent = new Date().getFullYear();
+
+/* Hamburger menu logic */
+menuToggle?.addEventListener('click', ()=>{
+  mobileMenu.style.display = 'flex';
+  mobileMenu.setAttribute('aria-hidden','false');
+});
+menuClose?.addEventListener('click', ()=>{
+  mobileMenu.style.display = 'none';
+  mobileMenu.setAttribute('aria-hidden','true');
+});
+mobileMenu?.addEventListener('click', (e)=>{
+  if(e.target === mobileMenu) { mobileMenu.style.display='none'; mobileMenu.setAttribute('aria-hidden','true'); }
+});
+
+/* Gallery state */
+let fotos = [];
+let current = 0;
+
+/* Helpers */
+function money(v){
+  if(v === undefined || v === null) return "R$ 0,00";
+  try{ return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+  catch(e){ return "R$ " + v; }
+}
+function escapeHtml(text){
+  if(text === undefined || text === null) return "";
+  return String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+
+/* Update hero */
+function updateHero(index = 0){
+  if(!fotos || !fotos.length){
+    heroImg.src = "https://via.placeholder.com/1400x900?text=Sem+foto";
+    return;
+  }
+  current = index;
+  heroImg.src = fotos[current] || fotos[0];
+  Array.from(thumbsEl.children).forEach((el,i)=> el.classList.toggle("active", i===current));
+}
+
+/* Load data from Firestore */
+const id = new URLSearchParams(window.location.search).get("id");
+
+async function load(){
+  try{
+    if(!id){ alert("ID do imóvel não fornecido. Use ?id=DOCUMENT_ID na URL."); return; }
+    const snap = await getDoc(doc(db, "imoveis", id));
+    if(!snap.exists()){ alert("Imóvel não encontrado."); return; }
+    const im = snap.data();
+
+    // Title / type
+    tituloEl.textContent = im.titulo || im.nome || "Imóvel";
+    tipoSmall.textContent = im.tipo || im.modalidade || "—";
+    if(im.tipo){ badgeTipo.style.display = "inline-block"; badgeTipo.textContent = (im.tipo || "").toUpperCase(); } else badgeTipo.style.display = "none";
+
+    subtituloEl.textContent = `${im.bairro || ""}${im.cidade ? " • " + im.cidade : ""}`.replace(/^ • /,"");
+
+    // Price
+    priceMain.textContent = money(im.preco ?? im.valor ?? im.valor_venda ?? im.price);
+    sidebarPrice.textContent = priceMain.textContent;
+
+    // Features
+    featuresEl.innerHTML = "";
+    const addFeat = (emoji, value) => {
+      const div = document.createElement("div");
+      div.className = "feature";
+      div.innerHTML = `${emoji} <strong>${escapeHtml(value)}</strong>`;
+      featuresEl.appendChild(div);
+    };
+    addFeat("🛏", im.quartos ?? im.quarto ?? 0);
+    addFeat("🛁", im.banheiros ?? im.banheiro ?? 0);
+    addFeat("🚗", im.garagem ?? im.vagas ?? 0);
+    if(im.suites && im.suites > 0) addFeat("🚿", im.suites + " suíte(s)");
+    if(im.area){
+      const sp = document.createElement("div"); sp.className = "area"; sp.textContent = im.area + " m²";
+      featuresEl.appendChild(sp);
+      areaInfo.textContent = im.area + " m²";
+    } else areaInfo.textContent = "—";
+    quartosInfo.textContent = im.quartos ?? im.quarto ?? "—";
+    banheirosInfo.textContent = im.banheiros ?? im.banheiro ?? "—";
+
+    // Photos
+    fotos = (im.fotos && im.fotos.length) ? im.fotos.slice() : (im.capa ? [im.capa] : []);
+    if(!fotos.length) fotos = ["https://via.placeholder.com/1400x900?text=Sem+foto"];
+    updateHero(0);
+
+    thumbsEl.innerHTML = "";
+    fotos.forEach((u,i)=>{
+      const t = document.createElement("img");
+      t.src = u;
+      t.alt = `Foto ${i+1}`;
+      t.tabIndex = 0;
+      t.addEventListener("click", ()=> updateHero(i));
+      t.addEventListener("keydown", (e)=> { if(e.key === "Enter") updateHero(i); });
+      if(i===0) t.classList.add("active");
+      thumbsEl.appendChild(t);
+    });
+
+    // Description
+    descBox.textContent = im.descricao || im.descricao_curta || "Sem descrição.";
+
+    // Address formatting (robust)
+    const rua = (im.endereco || im.rua || "").toString().trim();
+    const numero = im.numero ? `, ${im.numero}` : "";
+    const bairro = im.bairro ? ` - ${im.bairro}` : "";
+    const cidade = (im.cidade || im.municipio) ? `, ${im.cidade || im.municipio}` : "";
+    const estado = im.estado ? ` - ${im.estado}` : "";
+
+    let fullAddress = `${rua}${numero}${bairro}${cidade}${estado}`;
+    fullAddress = fullAddress.replace(/\s+/g,' ').replace(/^[,.\-–\s]+/,'').replace(/[,.\-–\s]+$/,'').trim();
+
+    if(fullAddress && fullAddress.length > 2){
+      enderecoEl.textContent = fullAddress;
+
+      // iframe embed url (mapa interativo)
+      const iframeUrl = `https://www.google.com/maps?q=${encodeURIComponent(fullAddress)}&output=embed`;
+      mapFrame.dataset.url = iframeUrl;
+      mapFrame.src = iframeUrl;
+      mapFrame.style.display = "block";
+      mapFrame.setAttribute("aria-hidden","false");
+
+      // external link to Google Maps
+      openMaps.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+
+      // static map (kept hidden but loaded if needed)
+      const staticKey = ""; // add API key if available
+      const staticBase = "https://maps.googleapis.com/maps/api/staticmap";
+      let staticUrl = `${staticBase}?center=${encodeURIComponent(fullAddress)}&zoom=15&size=1200x600&markers=color:red|${encodeURIComponent(fullAddress)}&scale=2`;
+      if(staticKey) staticUrl += `&key=${staticKey}`;
+      if(staticMap) staticMap.src = staticUrl;
+
+    } else {
+      enderecoEl.textContent = "Endereço não informado";
+      if(document.getElementById("mapaStatic")) document.getElementById("mapaStatic").style.display = "none";
+      if(mapFrame) mapFrame.style.display = "none";
+      openMaps.style.display = "none";
+    }
+
+    // Contacts - normalize phone
+    const contactPhoneRaw = (im.contato_telefone || im.telefone || "").toString().replace(/\D/g,'');
+    let phoneDigits = contactPhoneRaw.replace(/^0+/,'');
+    if(!phoneDigits) phoneDigits = "73999841361"; // fallback if none
+    const waNumber = phoneDigits.startsWith('55') ? phoneDigits : '55' + phoneDigits;
+    const waMessage = encodeURIComponent(`Olá! Tenho interesse no imóvel: ${im.titulo || ""} — ${fullAddress}\nLink: ${location.href}`);
+    const waUrl = `https://wa.me/${waNumber}?text=${waMessage}`;
+    const telUrl = `tel:${phoneDigits.replace(/^55/,'')}`;
+
+    btnWhats?.addEventListener('click', ()=> window.open(waUrl, "_blank"));
+    btnLigar?.addEventListener('click', ()=> location.href = telUrl);
+    if(linkWhatsSmall) linkWhatsSmall.href = waUrl;
+
+    // quick form send
+    if(btnSendForm){
+      btnSendForm.onclick = (e)=> {
+        e.preventDefault();
+        const nome = (nomeInput?.value || "").trim();
+        const tel = (telInput?.value || "").trim();
+        const mensagem = (msgInput?.value || "").trim();
+        const text = `Olá! Tenho interesse no imóvel: ${im.titulo || ""}\n\nNome: ${nome}\nTelefone: ${tel}\nMensagem: ${mensagem}\nLink: ${location.href}`;
+        const target = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+        window.open(target, "_blank");
+      };
+    }
+
+    // salvar favoritos (local)
+    if(salvarBtn){
+      try{
+        if(localStorage.getItem("fav_"+id)) salvarBtn.textContent = "Salvo ✓";
+        else salvarBtn.textContent = "Salvar";
+      }catch(e){ /* ignore */ }
+      salvarBtn.onclick = ()=>{
+        const key = "fav_"+id;
+        const isFav = !!localStorage.getItem(key);
+        if(isFav){ localStorage.removeItem(key); salvarBtn.textContent = "Salvar"; alert("Removido dos favoritos"); }
+        else { localStorage.setItem(key, JSON.stringify({id, titulo:im.titulo, preco:im.preco, capa:fotos[0]})); salvarBtn.textContent = "Salvo ✓"; alert("Imóvel salvo nos favoritos (local)"); }
+      };
+    }
+
+  } catch(err){
+    console.error("Erro ao carregar imóvel:", err);
+    alert("Erro ao carregar os dados do imóvel. Veja o console para detalhes.");
+  }
+}
+
+/* Init */
+load();
+
+/* Accessibility / cleanup */
+window.addEventListener("pagehide", ()=> { try{ /* nothing heavy to clean now */ }catch(e){} });
+
+/* Toggle description button */
+const btnDesc = document.getElementById('btnDesc');
+btnDesc?.addEventListener('click', ()=>{
+  const open = descBox.classList.toggle('open');
+  btnDesc.setAttribute('aria-pressed', open);
+  btnDesc.textContent = open ? 'Ver menos ▴' : 'Ver mais ▾';
+});
+</script>
+
+</body>
+</html>
